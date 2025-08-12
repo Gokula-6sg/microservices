@@ -1,0 +1,27 @@
+const jwt = require("jsonwebtoken")
+
+const generateToken = async(user)=>{
+    const accessToken = jwt.sign(
+        {
+            userId: user._id,
+            username: user.username,
+        }, process.env.JWT_SECRET, {
+            expiresIn: '20m'
+        }
+    )
+
+    const refreshToken = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7) // token expires in 7 days
+
+    await refreshToken.create({
+        token : refreshToken,
+        user : user._id,
+        expiresAt
+    })
+
+
+    return {accessToken, refreshToken}
+}
+
+module.exports = generateToken
